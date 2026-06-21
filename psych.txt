@@ -1,0 +1,1010 @@
+bash
+
+cat > /mnt/user-data/outputs/issb_psych_phase.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISSB Psychological Assessment</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --olive: #3d4a32;
+  --olive-mid: #556045;
+  --olive-light: #7a8c68;
+  --khaki: #c8a84b;
+  --khaki-light: #e2c97e;
+  --cream: #f0ead8;
+  --dark: #161a12;
+  --mid: #1f2518;
+  --card: #252c1c;
+  --border: rgba(200,168,75,0.2);
+  --red: #8b2020;
+  --green: #2d6b2d;
+  --white: #ffffff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--dark);color:var(--cream);font-family:'Inter',sans-serif;min-height:100vh;}
+
+/* HEADER */
+.header{background:var(--mid);border-bottom:2px solid var(--khaki);padding:14px 24px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+.header-crest{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--dark);background:var(--khaki);padding:4px 10px;border-radius:2px;}
+.header-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--khaki-light);}
+.header-phase{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--olive-light);letter-spacing:1px;}
+
+/* NAV TABS */
+.tab-nav{display:flex;background:var(--mid);border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab-btn{padding:14px 20px;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--olive-light);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.2s;}
+.tab-btn:hover{color:var(--khaki);}
+.tab-btn.active{color:var(--khaki);border-bottom-color:var(--khaki);}
+.tab-btn.done{color:var(--olive-mid);}
+.tab-btn.done::after{content:' ?';}
+
+/* CONTAINER */
+.container{max-width:780px;margin:0 auto;padding:28px 18px 80px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:26px;margin-bottom:18px;}
+.card-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--khaki);text-transform:uppercase;margin-bottom:8px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--khaki-light);margin-bottom:10px;}
+.card-desc{font-size:13px;color:var(--olive-light);line-height:1.7;margin-bottom:20px;}
+
+/* STAT ROW */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px;}
+.stat-box{background:var(--dark);border:1px solid var(--border);border-radius:3px;padding:12px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--khaki);}
+.stat-lbl{font-size:9px;color:var(--olive-light);letter-spacing:1px;font-family:'JetBrains Mono',monospace;}
+
+/* TIMER */
+.timer-wrap{margin-bottom:20px;}
+.timer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.timer-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--olive-light);}
+.timer-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--khaki);}
+.timer-bar-bg{background:var(--dark);height:4px;border-radius:2px;overflow:hidden;}
+.timer-bar{height:100%;background:var(--khaki);transition:width 0.5s linear,background 0.3s;border-radius:2px;}
+.timer-bar.warn{background:#c87c2a;}
+.timer-bar.danger{background:var(--red);}
+
+/* WORD DISPLAY (WAT) */
+.word-display{text-align:center;padding:40px 20px;background:var(--dark);border:1px solid var(--border);border-radius:4px;margin-bottom:20px;}
+.word-big{font-family:'Bebas Neue',sans-serif;font-size:64px;letter-spacing:8px;color:var(--khaki-light);line-height:1;}
+.word-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--olive-light);margin-top:8px;}
+
+/* INPUT */
+.input-field{width:100%;background:var(--dark);border:1px solid var(--border);border-radius:3px;color:var(--cream);font-family:'Inter',sans-serif;font-size:15px;padding:14px 16px;outline:none;transition:border-color 0.2s;}
+.input-field:focus{border-color:var(--khaki);}
+textarea.input-field{resize:vertical;min-height:120px;line-height:1.6;}
+
+/* FEEDBACK */
+.feedback{background:var(--dark);border-left:3px solid var(--khaki);padding:14px 16px;margin-top:14px;border-radius:0 3px 3px 0;font-size:13px;color:var(--khaki-light);line-height:1.6;display:none;}
+.feedback.show{display:block;}
+.feedback.loading{display:flex;align-items:center;gap:8px;color:var(--olive-light);}
+
+/* BUTTONS */
+.btn{padding:11px 26px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;border:none;border-radius:3px;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:var(--khaki);color:var(--dark);}
+.btn-primary:hover{background:var(--khaki-light);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--olive-light);}
+.btn-ghost:hover{border-color:var(--khaki);color:var(--khaki);}
+.btn-row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap;}
+
+/* PROGRESS */
+.progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.progress-count{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--olive-light);}
+.mini-bar-bg{flex:1;margin:0 14px;background:var(--dark);height:3px;border-radius:2px;}
+.mini-bar{height:100%;background:var(--olive-mid);border-radius:2px;transition:width 0.3s;}
+
+/* TAT */
+.tat-scene{background:var(--dark);border:1px solid var(--border);border-radius:4px;padding:30px;text-align:center;margin-bottom:16px;}
+.tat-icon{font-size:56px;margin-bottom:12px;}
+.tat-scenario{font-size:15px;color:var(--cream);line-height:1.7;max-width:560px;margin:0 auto;}
+.tat-phase-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--khaki);margin-bottom:10px;}
+
+/* SRT */
+.srt-box{background:var(--dark);border:1px solid var(--border);border-radius:4px;padding:22px;margin-bottom:16px;}
+.srt-situation{font-size:15px;color:var(--cream);line-height:1.6;margin-bottom:4px;}
+.srt-prompt{font-size:12px;color:var(--olive-light);font-style:italic;}
+
+/* RESULTS */
+.result-header{text-align:center;padding:28px;background:var(--card);border:1px solid var(--khaki);border-radius:4px;margin-bottom:20px;}
+.result-big{font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--khaki);}
+.result-sub{font-size:12px;letter-spacing:2px;color:var(--olive-light);font-family:'JetBrains Mono',monospace;margin-top:4px;}
+.ai-response{font-size:14px;line-height:1.8;color:var(--cream);}
+.ai-response h3{color:var(--khaki);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;margin:16px 0 6px;}
+.ai-response ul{padding-left:18px;color:var(--olive-light);}
+.ai-response li{margin-bottom:4px;}
+
+/* DOTS PULSE */
+.dot-pulse{display:inline-flex;gap:4px;align-items:center;}
+.dot-pulse span{width:5px;height:5px;background:var(--khaki);border-radius:50%;animation:dp 1.2s infinite;}
+.dot-pulse span:nth-child(2){animation-delay:.2s;}
+.dot-pulse span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{opacity:.2;transform:scale(.8);}40%{opacity:1;transform:scale(1);}}
+
+.hidden{display:none!important;}
+.tag{display:inline-block;background:var(--olive);color:var(--khaki-light);font-size:9px;letter-spacing:1.5px;padding:2px 8px;border-radius:2px;font-family:'JetBrains Mono',monospace;margin-bottom:10px;}
+.section-intro{color:var(--olive-light);font-size:13px;line-height:1.7;margin-bottom:6px;}
+
+/* SCT sentence display */
+.sct-stem{font-size:17px;color:var(--cream);font-weight:500;margin-bottom:12px;line-height:1.5;}
+.sct-stem span{color:var(--khaki);}
+
+/* Final report sections */
+.report-section{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:20px;margin-bottom:14px;}
+.score-badge{display:inline-block;font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--khaki);margin-right:10px;}
+.verdict-tag{display:inline-block;padding:3px 10px;border-radius:2px;font-size:10px;letter-spacing:1px;font-family:'JetBrains Mono',monospace;}
+.verdict-strong{background:#2d6b2d;color:#81c784;}
+.verdict-avg{background:#5c4a1a;color:#f0c060;}
+.verdict-weak{background:#5c1a1a;color:#ef9a9a;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-crest">ISSB</div>
+  <div class="header-title">Psychological Assessment</div>
+  <div class="header-phase" id="header-phase">SELECT TEST</div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" id="tab-home" onclick="showHome()">?? Home</button>
+  <button class="tab-btn" id="tab-wat" onclick="goToTab('wat')">WAT</button>
+  <button class="tab-btn" id="tab-sct" onclick="goToTab('sct')">SCT</button>
+  <button class="tab-btn" id="tab-tat" onclick="goToTab('tat')">TAT</button>
+  <button class="tab-btn" id="tab-srt" onclick="goToTab('srt')">SRT</button>
+  <button class="tab-btn" id="tab-report" onclick="goToTab('report')">?? Report</button>
+</div>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div id="screen-home">
+    <div class="card">
+      <div class="card-label">ISSB Psychological Tests — Full Suite</div>
+      <div class="card-title">PSYCH PHASE</div>
+      <div class="card-desc">Complete all four psychological assessments in sequence. Each test is timed exactly as in real ISSB conditions. AI will analyse every response and generate a full psychological profile at the end.</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num">300</div><div class="stat-lbl">WAT Words</div></div>
+        <div class="stat-box"><div class="stat-num">200</div><div class="stat-lbl">SCT Sentences</div></div>
+        <div class="stat-box"><div class="stat-num">10</div><div class="stat-lbl">TAT Scenarios</div></div>
+        <div class="stat-box"><div class="stat-num">100</div><div class="stat-lbl">SRT Situations</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="stat-box"><div class="stat-num">10s</div><div class="stat-lbl">WAT Timer</div></div>
+        <div class="stat-box"><div class="stat-num">60s</div><div class="stat-lbl">SCT Timer</div></div>
+        <div class="stat-box"><div class="stat-num">4min</div><div class="stat-lbl">TAT Story</div></div>
+        <div class="stat-box"><div class="stat-num">30s</div><div class="stat-lbl">SRT Timer</div></div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start;margin-top:22px;">
+        <button class="btn btn-primary" onclick="startWAT()">START WAT FIRST ?</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Instructions</div>
+      <div class="section-intro">
+        <strong style="color:var(--khaki)">WAT:</strong> A word appears for 10 seconds. Write the first word that comes to mind. Be spontaneous.<br><br>
+        <strong style="color:var(--khaki)">SCT:</strong> Complete the sentence stem naturally. You have 60 seconds per stem.<br><br>
+        <strong style="color:var(--khaki)">TAT:</strong> Read a scenario for 30 seconds, then write a story in 4 minutes. Include: what led to this, what is happening now, what will happen next.<br><br>
+        <strong style="color:var(--khaki)">SRT:</strong> A situation is described. Write your immediate reaction — what you would do. 30 seconds only.
+      </div>
+    </div>
+  </div>
+
+  <!-- WAT -->
+  <div id="screen-wat" class="hidden">
+    <div id="wat-intro">
+      <div class="card">
+        <div class="card-label">Word Association Test</div>
+        <div class="card-title">WAT</div>
+        <div class="card-desc">300 words will appear one by one. For each word, write the FIRST word that comes to your mind. You have exactly 10 seconds. Do not overthink — your instinct is what matters. The test cannot be paused.</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">300</div><div class="stat-lbl">Words</div></div>
+          <div class="stat-box"><div class="stat-num">10s</div><div class="stat-lbl">Per Word</div></div>
+          <div class="stat-box"><div class="stat-num">50min</div><div class="stat-lbl">Total</div></div>
+          <div class="stat-box"><div class="stat-num">AI</div><div class="stat-lbl">Analysis</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="beginWAT()">BEGIN WAT ?</button>
+      </div>
+    </div>
+    <div id="wat-test" class="hidden">
+      <div class="progress-info">
+        <div class="progress-count" id="wat-count">1 / 300</div>
+        <div class="mini-bar-bg"><div class="mini-bar" id="wat-prog-bar" style="width:0%"></div></div>
+        <div class="timer-val" id="wat-timer-val">10</div>
+      </div>
+      <div class="timer-bar-bg" style="margin-bottom:20px;"><div class="timer-bar" id="wat-timer-bar" style="width:100%"></div></div>
+      <div class="word-display">
+        <div class="word-big" id="wat-word">READY</div>
+        <div class="word-num" id="wat-word-num">Word 1 of 300</div>
+      </div>
+      <input type="text" class="input-field" id="wat-input" placeholder="Type your word and press Enter..." autocomplete="off" />
+      <div class="feedback" id="wat-feedback"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="watSkip()">SKIP (blank)</button>
+        <button class="btn btn-primary" onclick="watNext()">NEXT ?</button>
+      </div>
+    </div>
+    <div id="wat-done" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="card-label">WAT Complete</div>
+        <div class="card-title">300 WORDS DONE</div>
+        <div class="card-desc">Your responses are saved. Proceed to SCT next.</div>
+        <button class="btn btn-primary" onclick="startSCT()">PROCEED TO SCT ?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCT -->
+  <div id="screen-sct" class="hidden">
+    <div id="sct-intro">
+      <div class="card">
+        <div class="card-label">Sentence Completion Test</div>
+        <div class="card-title">SCT</div>
+        <div class="card-desc">200 sentence stems will appear. Complete each sentence honestly and naturally. You have 60 seconds per sentence. Your completions reveal your personality, values, and emotional patterns.</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">200</div><div class="stat-lbl">Sentences</div></div>
+          <div class="stat-box"><div class="stat-num">60s</div><div class="stat-lbl">Per Stem</div></div>
+          <div class="stat-box"><div class="stat-num">~3hr</div><div class="stat-lbl">Total</div></div>
+          <div class="stat-box"><div class="stat-num">AI</div><div class="stat-lbl">Analysis</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="beginSCT()">BEGIN SCT ?</button>
+      </div>
+    </div>
+    <div id="sct-test" class="hidden">
+      <div class="progress-info">
+        <div class="progress-count" id="sct-count">1 / 200</div>
+        <div class="mini-bar-bg"><div class="mini-bar" id="sct-prog-bar" style="width:0%"></div></div>
+        <div class="timer-val" id="sct-timer-val">60</div>
+      </div>
+      <div class="timer-bar-bg" style="margin-bottom:20px;"><div class="timer-bar" id="sct-timer-bar" style="width:100%"></div></div>
+      <div class="card">
+        <div class="tag" id="sct-tag">STEM</div>
+        <div class="sct-stem" id="sct-stem"></div>
+        <input type="text" class="input-field" id="sct-input" placeholder="Complete the sentence..." autocomplete="off" />
+        <div class="feedback" id="sct-feedback"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="sctSkip()">SKIP</button>
+        <button class="btn btn-primary" onclick="sctNext()">NEXT ?</button>
+      </div>
+    </div>
+    <div id="sct-done" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="card-label">SCT Complete</div>
+        <div class="card-title">200 SENTENCES DONE</div>
+        <div class="card-desc">Proceed to TAT next.</div>
+        <button class="btn btn-primary" onclick="startTAT()">PROCEED TO TAT ?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAT -->
+  <div id="screen-tat" class="hidden">
+    <div id="tat-intro">
+      <div class="card">
+        <div class="card-label">Thematic Apperception Test</div>
+        <div class="card-title">TAT</div>
+        <div class="card-desc">10 scenarios will be shown. Read each for 30 seconds, then write a complete story in 4 minutes. Include: background (what led here), present (what is happening), and future (what will happen). Your story reveals your motivations and personality.</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">10</div><div class="stat-lbl">Scenarios</div></div>
+          <div class="stat-box"><div class="stat-num">30s</div><div class="stat-lbl">Read Time</div></div>
+          <div class="stat-box"><div class="stat-num">4min</div><div class="stat-lbl">Write Time</div></div>
+          <div class="stat-box"><div class="stat-num">AI</div><div class="stat-lbl">Analysis</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="beginTAT()">BEGIN TAT ?</button>
+      </div>
+    </div>
+    <div id="tat-test" class="hidden">
+      <div class="progress-info">
+        <div class="progress-count" id="tat-count">1 / 10</div>
+        <div class="mini-bar-bg"><div class="mini-bar" id="tat-prog-bar" style="width:0%"></div></div>
+        <div class="timer-val" id="tat-timer-val">30</div>
+      </div>
+      <div class="timer-bar-bg" style="margin-bottom:16px;"><div class="timer-bar" id="tat-timer-bar" style="width:100%"></div></div>
+      <div class="tat-scene" id="tat-scene-box">
+        <div class="tat-phase-label" id="tat-phase-label">READ THE SCENARIO — 30 SECONDS</div>
+        <div class="tat-icon" id="tat-icon">??</div>
+        <div class="tat-scenario" id="tat-scenario"></div>
+      </div>
+      <div id="tat-write-area" class="hidden">
+        <div class="card-label" style="margin-bottom:8px;">Write your story — include past, present & future</div>
+        <textarea class="input-field" id="tat-input" rows="10" placeholder="Write your story here..."></textarea>
+        <div class="feedback" id="tat-feedback"></div>
+      </div>
+      <div class="btn-row" id="tat-btn-row" style="display:none;">
+        <button class="btn btn-primary" onclick="tatNext()">NEXT SCENARIO ?</button>
+      </div>
+    </div>
+    <div id="tat-done" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="card-label">TAT Complete</div>
+        <div class="card-title">10 STORIES WRITTEN</div>
+        <div class="card-desc">Proceed to SRT next.</div>
+        <button class="btn btn-primary" onclick="startSRT()">PROCEED TO SRT ?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SRT -->
+  <div id="screen-srt" class="hidden">
+    <div id="srt-intro">
+      <div class="card">
+        <div class="card-label">Situation Reaction Test</div>
+        <div class="card-title">SRT</div>
+        <div class="card-desc">100 real-life situations. Write your immediate, instinctive reaction to each. You have 30 seconds per situation. There are no right or wrong answers — the test measures decisiveness, leadership, and character.</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num">100</div><div class="stat-lbl">Situations</div></div>
+          <div class="stat-box"><div class="stat-num">30s</div><div class="stat-lbl">Per Situation</div></div>
+          <div class="stat-box"><div class="stat-num">50min</div><div class="stat-lbl">Total</div></div>
+          <div class="stat-box"><div class="stat-num">AI</div><div class="stat-lbl">Analysis</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="beginSRT()">BEGIN SRT ?</button>
+      </div>
+    </div>
+    <div id="srt-test" class="hidden">
+      <div class="progress-info">
+        <div class="progress-count" id="srt-count">1 / 100</div>
+        <div class="mini-bar-bg"><div class="mini-bar" id="srt-prog-bar" style="width:0%"></div></div>
+        <div class="timer-val" id="srt-timer-val">30</div>
+      </div>
+      <div class="timer-bar-bg" style="margin-bottom:16px;"><div class="timer-bar" id="srt-timer-bar" style="width:100%"></div></div>
+      <div class="srt-box">
+        <div class="tag">SITUATION</div>
+        <div class="srt-situation" id="srt-situation"></div>
+        <div class="srt-prompt">What would you do?</div>
+      </div>
+      <input type="text" class="input-field" id="srt-input" placeholder="Your immediate reaction..." autocomplete="off" />
+      <div class="feedback" id="srt-feedback"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="srtSkip()">SKIP</button>
+        <button class="btn btn-primary" onclick="srtNext()">NEXT ?</button>
+      </div>
+    </div>
+    <div id="srt-done" class="hidden">
+      <div class="card" style="text-align:center;">
+        <div class="card-label">SRT Complete</div>
+        <div class="card-title">ALL TESTS DONE</div>
+        <div class="card-desc">Generating your full psychological profile...</div>
+        <button class="btn btn-primary" onclick="generateReport()">VIEW FULL REPORT ?</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="screen-report" class="hidden">
+    <div id="report-loading" class="card" style="text-align:center;">
+      <div class="card-label">Generating Profile</div>
+      <div style="padding:30px 0;">
+        <div class="dot-pulse" style="justify-content:center;"><span></span><span></span><span></span></div>
+        <div style="margin-top:14px;color:var(--olive-light);font-size:13px;">AI is analysing your psychological responses...<br>This may take 30–60 seconds.</div>
+      </div>
+    </div>
+    <div id="report-content" class="hidden"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const watWords = [
+  "COURAGE","FAILURE","AUTHORITY","CHALLENGE","SACRIFICE","LEADER","ENEMY","FEAR","DUTY","HONOUR",
+  "MOTHER","FATHER","DISCIPLINE","ANGER","PEACE","WAR","JUSTICE","AMBITION","LOYALTY","TRUTH",
+  "DEATH","VICTORY","DEFEAT","POWER","WEAKNESS","PRIDE","SHAME","HOPE","RISK","TEAM",
+  "COUNTRY","SERVICE","BLOOD","ORDER","COMMAND","OBEY","REBEL","MISSION","PATROL","GUARD",
+  "FRIEND","ENEMY","TRUST","BETRAY","FIGHT","PROTECT","ATTACK","DEFEND","ADVANCE","RETREAT",
+  "DARK","LIGHT","FIRE","WATER","MOUNTAIN","RIVER","STORM","BRIDGE","WALL","ROAD",
+  "SOLDIER","OFFICER","GENERAL","RANK","UNIFORM","FLAG","WEAPON","SHIELD","MEDAL","SALUTE",
+  "MONEY","POVERTY","SUCCESS","FAILURE","AMBITION","LAZINESS","HARDWORK","REWARD","PUNISHMENT","EXAMPLE",
+  "CHILD","PARENT","TEACHER","STUDENT","FRIEND","STRANGER","CROWD","ALONE","TOGETHER","SEPARATE",
+  "PLAN","ACTION","RESULT","MISTAKE","LESSON","IMPROVE","GROW","STAGNATE","CHANGE","CONSTANT",
+  "NIGHT","DAY","DAWN","DUSK","MORNING","EVENING","SLEEP","AWAKE","DREAM","REALITY",
+  "PAIN","JOY","GRIEF","LAUGHTER","TEARS","SMILE","SILENCE","NOISE","CALM","CHAOS",
+  "RIGHT","WRONG","MORAL","IMMORAL","HONEST","LIAR","BRAVE","COWARD","STRONG","WEAK",
+  "FAMILY","NATION","RELIGION","CULTURE","TRADITION","MODERN","CHANGE","PRESERVE","BALANCE","EXTREME",
+  "PROBLEM","SOLUTION","OBSTACLE","OPPORTUNITY","RISK","SAFETY","DANGER","SECURE","THREAT","RESPOND",
+  "HUNGER","FOOD","THIRST","WATER","SHELTER","COLD","WARMTH","REST","TIRED","ENERGIZE",
+  "QUESTION","ANSWER","DOUBT","BELIEF","FAITH","REASON","EMOTION","LOGIC","INSTINCT","ANALYSIS",
+  "GAME","SPORT","WIN","LOSE","COMPETE","COOPERATE","INDIVIDUAL","COLLECTIVE","SELFISH","GENEROUS",
+  "BOOK","KNOWLEDGE","IGNORANCE","LEARN","FORGET","REMEMBER","WISDOM","FOOLISH","SMART","DULL",
+  "TIME","DEADLINE","URGENT","PATIENT","HASTY","CAREFUL","RECKLESS","CALCULATED","RANDOM","PLANNED",
+  "BLOOD","SWEAT","TEARS","TOIL","REWARD","SACRIFICE","PRICE","VALUE","WORTH","MEANING",
+  "CITY","VILLAGE","BORDER","FRONTIER","HOME","EXILE","BELONG","OUTCAST","COMMUNITY","INDIVIDUAL",
+  "CRISIS","CALM","EMERGENCY","ROUTINE","ALERT","RELAX","TENSE","EASE","PRESSURE","RELIEF",
+  "JUDGE","FORGIVE","PUNISH","REWARD","MERCY","HARSH","FAIR","BIAS","NEUTRAL","OPINION",
+  "WEAPON","PEACE","NEGOTIATE","FIGHT","TALK","ACT","WAIT","DECIDE","HESITATE","COMMIT",
+  "MOUNTAIN","CLIMB","SUMMIT","BASE","EFFORT","PEAK","DESCENT","JOURNEY","DESTINATION","PATH",
+  "OCEAN","DEPTH","SURFACE","DIVE","SWIM","DROWN","RESCUE","LIFELINE","ANCHOR","SAIL",
+  "FIRE","BURN","CONSUME","WARMTH","DESTROY","CREATE","FORGE","MELT","HARDEN","TEMPER",
+  "SEED","GROW","HARVEST","PLANT","NURTURE","ABANDON","POTENTIAL","BLOOM","WITHER","FLOURISH",
+  "SILENCE","SPEAK","LISTEN","IGNORE","RESPOND","REACT","LEAD","FOLLOW","STAND","MOVE"
+];
+
+const sctStems = [
+  "When I face a difficult situation, I...","My greatest strength is...","I feel most uncomfortable when...","The thing I value most in life is...","When someone criticizes me, I...",
+  "I chose to join the Army because...","My biggest fear is...","When I am angry, I...","I feel most confident when...","My weakness is...",
+  "In a group, I usually...","When I fail at something, I...","I feel proud when...","Authority figures make me feel...","When I see injustice, I...",
+  "My ambition in life is...","When under pressure, I...","I find it hard to...","People who know me well say I am...","I feel most alive when...",
+  "My relationship with my father is...","My relationship with my mother is...","When I am alone, I...","I dream of...","I dislike people who...",
+  "The best thing about me is...","The worst thing about me is...","When someone needs help, I...","I believe that success comes from...","My country means to me...",
+  "When I lead a group, I...","When I follow orders, I...","In a crisis, I...","I admire people who...","I cannot tolerate...",
+  "My motivation to work hard is...","When things go wrong, I blame...","I am most productive when...","The Army to me represents...","My definition of honour is...",
+  "When I disagree with authority, I...","I think discipline means...","My role model is... because...","When I see a friend in trouble, I...","My biggest regret is...",
+  "I handle stress by...","When I win, I feel...","When I lose, I feel...","I make decisions by...","Before acting in a crisis, I...",
+  "I feel respect for people who...","I lose respect for people who...","My physical fitness is...","My mental toughness is...","I believe Pakistan needs...",
+  "The Pakistan Army to me is...","Serving the nation means...","Sacrifice means to me...","When I see suffering, I...","War is...",
+  "Peace is...","I think leadership is...","A good officer must...","A bad officer is one who...","My team comes before...",
+  "When I am given responsibility, I...","I feel nervous when...","I overcome nervousness by...","The most important lesson life taught me is...","I feel angry when I see...",
+  "My ideal future is...","I want to be remembered as...","My philosophy of life is...","I handle failure by...","I handle success by...",
+  "Competition makes me feel...","I help others because...","My sense of humour...","When bored, I...","I work best under...",
+  "I think women in the Army...","I think discipline and freedom...","Rules to me are...","When rules seem unfair, I...","I think the media...",
+  "Social media in my view...","I spend my free time...","Books I have read that influenced me...","My favourite subject is... because...","I think education...",
+  "My greatest achievement so far is...","Something I want to change about myself is...","Something I never want to change is...","I feel happy when...","I feel sad when...",
+  "Teamwork to me means...","Individual effort is...","My spiritual belief...","I think politics...","The future of Pakistan...",
+  "When someone lies to me, I...","Honesty sometimes means...","Courage is not just...","I define bravery as...","True strength is...",
+  "A leader should never...","A leader must always...","I have learned from my mistakes that...","People who give up...","I will never give up because...",
+  "My biggest inspiration is...","My darkest moment was...","What pulled me out of that was...","I am motivated by...","I am demotivated by...",
+  "Hard work to me means...","Smart work to me means...","I believe in fairness because...","I react to unfairness by...","My ideal Pakistan is...",
+  "When I see corruption, I...","I believe the law...","Citizens should...","Leaders should...","Young people today...",
+  "Technology in war...","Nuclear weapons...","Kashmir to me means...","Relations with India should be...","Relations with China are...",
+  "My preparation for ISSB has been...","I feel I am ready because...","My weak areas are...","I plan to overcome them by...","If I am deferred, I will...",
+  "My friends describe me as...","My family's expectation from me is...","I will make my family proud by...","My personal mission statement is...","Five years from now, I see myself...",
+  "I think mental health...","Seeking help is...","I manage my emotions by...","What keeps me grounded is...","My final message to myself is..."
+];
+
+const tatScenarios = [
+  {icon:"??",text:"A young platoon commander is leading his exhausted soldiers through enemy territory at night. They have been moving for 18 hours. His radio is broken and they are cut off from HQ. He spots lights of a village ahead but cannot confirm if it is safe. His soldiers are looking to him for direction."},
+  {icon:"??",text:"A group of soldiers reach a destroyed bridge. On the other side, civilians are stranded and need medical help. The river is fast-flowing. There is limited rope, some wooden planks, and only two soldiers who can swim. Time is critical."},
+  {icon:"???",text:"A young man from a poor village has just passed his ISSB and been selected as an officer. His family wanted him to take a government job for stability. He stands at a crossroads — report to PMA Kakul in three days or stay home as his mother is ill."},
+  {icon:"??",text:"During a training exercise, a fire breaks out in the barracks. The duty officer is a young second lieutenant alone at the time. Three soldiers are trapped inside. There is one fire extinguisher and a water hose. The fire brigade is 20 minutes away."},
+  {icon:"??",text:"A soldier discovers that his senior officer is involved in corruption — taking bribes from contractors supplying substandard equipment to troops. The soldier has evidence. Reporting means risking his career. Not reporting means soldiers could be endangered."},
+  {icon:"???",text:"A captain is deployed for flood relief. Resources are limited — he has food and medicine for 200 people but 500 survivors are present. Some are critically injured, some are elderly, some are children. His team is waiting for his allocation decision."},
+  {icon:"??",text:"A young officer is assigned to a remote border post with soldiers from a different ethnic background. Initially there is tension. One night, a major incident requires all of them to act together. The officer must earn their trust quickly."},
+  {icon:"??",text:"An officer receives an order from his commanding officer that he believes is tactically wrong and could cost lives. He has data to support his view. The CO is senior, experienced, and expects immediate compliance. The mission launches in one hour."},
+  {icon:"???",text:"A soldier performs an extraordinary act of bravery, saving three lives. However, he violated a standing order to do so. His commanding officer must decide whether to recommend him for a medal or discipline him for insubordination. The soldier's peers are watching."},
+  {icon:"??",text:"A young man sits alone the night before his ISSB interview. He has prepared for months. He thinks about his family's sacrifices, the country he wants to serve, the person he hopes to become. Tomorrow will change his life."}
+];
+
+const srtSituations = [
+  "You are leading a patrol and your map shows a safe route, but your experienced sergeant insists there is a minefield ahead that the map does not show. The rest of the team is waiting.",
+  "During a night march, one of your soldiers sprains his ankle badly. You are 8 km from base, carrying heavy equipment, and the mission must continue.",
+  "You catch a fellow cadet cheating during an important examination at PMA. He is your close friend and this is his last chance.",
+  "Your commanding officer gives you an order you believe is morally wrong. You have no time for discussion and the order must be executed now.",
+  "You are the duty officer when a fire breaks out in the mess. There is no fire brigade nearby. Three civilians are trapped on the upper floor.",
+  "A civilian mob is blocking the road. Your convoy is carrying critical medical supplies to a disaster zone. The mob refuses to move.",
+  "One of your soldiers breaks down emotionally during a tough field exercise and refuses to continue, affecting the morale of the whole group.",
+  "You are given the choice between a high-risk mission with a higher chance of success, or a safer mission with a lower chance of success. Lives are at stake either way.",
+  "Your team wins a competition partly because of a scoring error in your favour. Only you know about this error.",
+  "A senior officer publicly insults you in front of your soldiers for a mistake you did not make.",
+  "You find a wallet containing a large amount of cash and the ID of an Army officer.",
+  "Your platoon has not eaten in 24 hours. You discover a food cache meant for another unit that is not expected for 12 hours. Your soldiers are exhausted.",
+  "During a training exercise, you realise the instructions you were given are incomplete and could lead to failure. You have 10 minutes before the exercise begins.",
+  "A journalist asks you to speak about internal Army matters. You have information that is both true and potentially controversial.",
+  "You are the first to arrive at a road accident. Three people are injured, one critically. You have basic first aid knowledge and a limited kit.",
+  "Your subordinate performs poorly but insists he is trying his best. The rest of the team is frustrated with him.",
+  "You are given two days of leave but your unit is understaffed and your presence would help significantly.",
+  "You overhear two officers planning something that violates regulations but is not strictly illegal.",
+  "A soldier under your command comes from a troubled home and his performance is suffering. He hasn't opened up to you yet.",
+  "Your team disagrees on the best strategy. Time is limited and no consensus is forming.",
+  "You are selected for a prestigious course, but another officer who worked harder than you was overlooked due to a paperwork error.",
+  "A new officer joins your unit and is clearly more educated and qualified than you, but lacks field experience. He challenges your authority subtly.",
+  "You are lost during a navigation exercise. Your team is looking at you for direction. You have a compass but no map.",
+  "A superior asks you to falsify a minor report to avoid embarrassment for the unit.",
+  "One of your soldiers is from a rival ethnic group and faces discrimination from other soldiers. He comes to you for help.",
+  "Your vehicle breaks down in a remote area 40 km from the nearest town. You have three soldiers, limited water, and it is getting dark.",
+  "You must select one soldier from your platoon for a dangerous but prestigious mission. All are equally qualified.",
+  "An elderly woman runs toward your checkpoint screaming. Behind her are three armed men.",
+  "You are hosting a foreign military delegation. One delegate makes a disrespectful comment about Pakistan.",
+  "Your leave is cancelled last minute for a non-urgent administrative task. You had promised your family to attend an important event.",
+  "You discover a soldier in your unit is secretly sending money to a family in dire poverty using his own salary, leaving himself with almost nothing.",
+  "A soldier admits to you privately that he falsified a medical report to remain on duty because he loves the Army and feared being removed.",
+  "During a live-fire exercise, a round strikes near a civilian area. No one is hurt but the incident must be reported.",
+  "You are in charge of distributing rations. Some soldiers haven't received their share because of a logistics error. They are angry.",
+  "A local community leader accuses one of your soldiers of theft. The soldier denies it but the evidence is circumstantial.",
+  "You witness a superior officer using excessive force against a soldier during training.",
+  "Your mission briefing contains information you believe to be outdated. The operation begins in two hours.",
+  "You are offered a bribe by a contractor to overlook substandard work on military infrastructure.",
+  "Two soldiers in your platoon have a serious personal conflict that is affecting unit cohesion.",
+  "Your subordinate makes a critical error under your supervision. The CO is asking who is responsible.",
+  "You are exhausted after a 72-hour operation. A fellow officer asks for your help with an important task that cannot wait.",
+  "During a disaster relief operation, you see military resources being used by a senior officer for personal benefit.",
+  "A child approaches your checkpoint alone at night in a conflict zone.",
+  "Your unit's morale is low after a training failure. The next exercise is in 48 hours.",
+  "You receive intelligence suggesting the enemy is using a school building. Orders are to proceed, but civilians may be inside.",
+  "Your most experienced soldier wants to leave the Army for a better-paying civilian job. He comes to you for advice.",
+  "You are selected to represent Pakistan at an international military event but must cancel a critical operation briefing to attend.",
+  "A fellow officer who is senior to you is clearly intoxicated before an important duty assignment.",
+  "You are given a task you have never done before with no guidance, in front of your soldiers who are watching your confidence.",
+  "Your team is conducting a search operation. You find suspicious material in a house but the evidence is not conclusive.",
+  "A recruit in your platoon shows extraordinary potential but is from a very poor background and is struggling with basic equipment needs.",
+  "You are ordered to evacuate a village. The villagers refuse to leave their homes despite imminent danger.",
+  "An experienced soldier challenges your authority openly in front of the platoon.",
+  "Your superior takes credit for a plan you developed that led to success.",
+  "You are behind schedule on a mission. You can either cut corners to meet the timeline or delay and face consequences.",
+  "A foreign soldier in a joint exercise behaves disrespectfully toward Pakistani customs and soldiers.",
+  "You must choose between following a new directive from HQ and the advice of experienced local commanders who know the terrain.",
+  "One of your soldiers is showing signs of serious psychological stress but refuses to report it.",
+  "Your unit has achieved its objective early. You discover an opportunity to achieve a secondary objective that was not ordered.",
+  "You find out that a soldier has been secretly recording conversations within the unit.",
+  "A junior officer under you makes a brave decision that was against orders but saved lives.",
+  "You are sent to negotiate with a hostile village elder who blames the Army for damages during a previous operation.",
+  "Your convoy is ambushed. You have two injured soldiers. The enemy has retreated but may return. You have no backup for 40 minutes.",
+  "You witness a military resource being wasted due to poor planning from above. Raising the issue may offend a senior officer.",
+  "Your platoon must cross a river at night. The water level is higher than expected. Three soldiers cannot swim.",
+  "A soldier under your command confesses to you that he lied about his age to enlist and is actually a minor.",
+  "You are preparing a report and realise that honest findings will reflect poorly on a senior officer who has been kind to you.",
+  "During your first week as a new officer, your platoon tests your authority with minor insubordination.",
+  "You must brief the CO in one hour on a topic you were only informed about 30 minutes ago.",
+  "A soldier is caught praying during duty hours, which is a minor violation but important to him.",
+  "Your unit's cook reports that the rations provided are below standard and soldiers may get sick.",
+  "You are informed that a training accident was covered up before you joined the unit. The victim's family is still unaware.",
+  "An order comes to confiscate civilian weapons in a tense area. The locals are resistant and the situation could escalate.",
+  "You have to give a public speech in front of 500 people about the Army's role. You have 30 minutes to prepare.",
+  "A soldier with a perfect record makes a sudden serious disciplinary violation.",
+  "Your unit is tasked with a mission you consider beyond your current capability. Refusing it may look like cowardice.",
+  "You are in charge of a remote outpost when communications fail during a high-alert period.",
+  "A contractor pressures you to approve a project that is 80% complete but has safety defects.",
+  "You find evidence that a colleague has been falsifying attendance records for months.",
+  "Two soldiers from your unit are caught fighting in a local bazaar.",
+  "A local newspaper publishes a story criticising your unit's conduct. Some of it is false, some is exaggerated.",
+  "You are leading a search when a soldier discovers something that would benefit him personally if kept quiet.",
+  "A civilian offers critical battlefield intelligence in exchange for personal protection.",
+  "You are ordered to remain on a defensive position but you can see that a nearby unit needs urgent support.",
+  "One of your most capable soldiers has family problems and is requesting compassionate leave during a critical exercise.",
+  "You discover that supplies meant for your forward post have been redirected to the rear by someone above you.",
+  "During a military parade, your soldier faints from heat. The parade is being watched by senior officials.",
+  "A local politician contacts you personally requesting military assistance for a private matter.",
+  "Your replacement has not arrived and your leave period has officially ended. You must decide whether to stay or report back.",
+  "You are assigned a soldier who has previously served under a court martial but has reformed. The rest of the team is sceptical.",
+  "An anonymous letter reaches you accusing a senior officer of financial misconduct. You cannot verify its authenticity.",
+  "You must cut your platoon's training short because of a resource shortage, knowing it will reduce their effectiveness.",
+  "You are in a position to help a deserving junior get promoted, but it requires bending a minor administrative rule.",
+  "A well-connected recruit is underperforming. His family has influence. Other recruits are watching how you handle it.",
+  "Your soldier is accused of a crime by a civilian. You personally believe he is innocent but the evidence is ambiguous.",
+  "You must assign the most dangerous task in an operation. Three volunteers have come forward — all equally qualified.",
+  "You are in the middle of a critical briefing when you receive news of a family emergency.",
+  "A protest erupts near your post. Protesters are peaceful but their presence is blocking military access routes.",
+  "You have the opportunity to expose wrongdoing, but doing so will harm an institution you deeply respect.",
+  "Your mission objective changes completely 30 minutes before execution. You must brief and re-deploy your team immediately."
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let watIdx = 0, watResponses = [];
+let sctIdx = 0, sctResponses = [];
+let tatIdx = 0, tatResponses = [], tatPhase = 'read'; // read | write
+let srtIdx = 0, srtResponses = [];
+let timerInterval = null;
+let completedTests = {wat:false, sct:false, tat:false, srt:false};
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showHome() {
+  hideAll();
+  document.getElementById('screen-home').classList.remove('hidden');
+  setActiveTab('tab-home');
+  document.getElementById('header-phase').textContent = 'SELECT TEST';
+}
+
+function goToTab(name) {
+  hideAll();
+  document.getElementById('screen-'+name).classList.remove('hidden');
+  setActiveTab('tab-'+name);
+}
+
+function hideAll() {
+  ['home','wat','sct','tat','srt','report'].forEach(s => {
+    document.getElementById('screen-'+s).classList.add('hidden');
+  });
+}
+
+function setActiveTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============================================================
+// WAT
+// ============================================================
+function startWAT() { goToTab('wat'); }
+
+function beginWAT() {
+  watIdx = 0; watResponses = [];
+  document.getElementById('wat-intro').classList.add('hidden');
+  document.getElementById('wat-test').classList.remove('hidden');
+  loadWATWord();
+}
+
+function loadWATWord() {
+  if (watIdx >= watWords.length) { endWAT(); return; }
+  const word = watWords[watIdx];
+  document.getElementById('wat-word').textContent = word;
+  document.getElementById('wat-word-num').textContent = `Word ${watIdx+1} of ${watWords.length}`;
+  document.getElementById('wat-count').textContent = `${watIdx+1} / ${watWords.length}`;
+  document.getElementById('wat-prog-bar').style.width = ((watIdx/watWords.length)*100)+'%';
+  document.getElementById('wat-input').value = '';
+  document.getElementById('wat-input').focus();
+  document.getElementById('wat-feedback').className = 'feedback';
+  document.getElementById('header-phase').textContent = `WAT ${watIdx+1}/300`;
+  startCountdown('wat', 10, watAutoNext);
+}
+
+function startCountdown(prefix, seconds, callback) {
+  clearInterval(timerInterval);
+  let t = seconds;
+  const bar = document.getElementById(prefix+'-timer-bar');
+  const val = document.getElementById(prefix+'-timer-val');
+  bar.style.width = '100%';
+  bar.className = 'timer-bar';
+  val.textContent = t;
+  timerInterval = setInterval(() => {
+    t--;
+    val.textContent = t;
+    const pct = (t/seconds)*100;
+    bar.style.width = pct+'%';
+    bar.className = 'timer-bar'+(t<=3?' danger':t<=seconds*0.3?' warn':'');
+    if (t <= 0) { clearInterval(timerInterval); callback(); }
+  }, 1000);
+}
+
+function watAutoNext() {
+  const val = document.getElementById('wat-input').value.trim() || '—';
+  watResponses.push({word: watWords[watIdx], response: val});
+  showWATFeedback(val);
+}
+
+function showWATFeedback(response) {
+  const fb = document.getElementById('wat-feedback');
+  fb.textContent = response === '—' ? '? Time up — no response recorded.' : `? Recorded: "${response}"`;
+  fb.className = 'feedback show';
+  setTimeout(() => { watIdx++; loadWATWord(); }, 800);
+}
+
+function watNext() {
+  clearInterval(timerInterval);
+  watAutoNext();
+}
+
+function watSkip() {
+  document.getElementById('wat-input').value = '';
+  clearInterval(timerInterval);
+  watAutoNext();
+}
+
+function endWAT() {
+  clearInterval(timerInterval);
+  document.getElementById('wat-test').classList.add('hidden');
+  document.getElementById('wat-done').classList.remove('hidden');
+  completedTests.wat = true;
+  document.getElementById('tab-wat').classList.add('done');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    const activeScreen = getActiveScreen();
+    if (activeScreen === 'wat' && !document.getElementById('wat-test').classList.contains('hidden')) watNext();
+    else if (activeScreen === 'sct' && !document.getElementById('sct-test').classList.contains('hidden')) sctNext();
+    else if (activeScreen === 'srt' && !document.getElementById('srt-test').classList.contains('hidden')) srtNext();
+  }
+});
+
+function getActiveScreen() {
+  const screens = ['home','wat','sct','tat','srt','report'];
+  for (let s of screens) {
+    if (!document.getElementById('screen-'+s).classList.contains('hidden')) return s;
+  }
+  return null;
+}
+
+// ============================================================
+// SCT
+// ============================================================
+function startSCT() { goToTab('sct'); }
+
+function beginSCT() {
+  sctIdx = 0; sctResponses = [];
+  document.getElementById('sct-intro').classList.add('hidden');
+  document.getElementById('sct-test').classList.remove('hidden');
+  loadSCTStem();
+}
+
+function loadSCTStem() {
+  if (sctIdx >= sctStems.length) { endSCT(); return; }
+  const stem = sctStems[sctIdx];
+  document.getElementById('sct-stem').innerHTML = `<span style="color:var(--khaki)">${stem}</span>`;
+  document.getElementById('sct-count').textContent = `${sctIdx+1} / ${sctStems.length}`;
+  document.getElementById('sct-prog-bar').style.width = ((sctIdx/sctStems.length)*100)+'%';
+  document.getElementById('sct-input').value = '';
+  document.getElementById('sct-input').focus();
+  document.getElementById('sct-feedback').className = 'feedback';
+  document.getElementById('header-phase').textContent = `SCT ${sctIdx+1}/200`;
+  const tags = ['SELF','FAMILY','AUTHORITY','EMOTION','AMBITION','ARMY','SOCIAL','FUTURE'];
+  document.getElementById('sct-tag').textContent = tags[sctIdx % tags.length];
+  startCountdown('sct', 60, sctAutoNext);
+}
+
+function sctAutoNext() {
+  const val = document.getElementById('sct-input').value.trim() || '—';
+  sctResponses.push({stem: sctStems[sctIdx], response: val});
+  const fb = document.getElementById('sct-feedback');
+  fb.textContent = val === '—' ? '? Time up — no response recorded.' : `? Recorded.`;
+  fb.className = 'feedback show';
+  setTimeout(() => { sctIdx++; loadSCTStem(); }, 600);
+}
+
+function sctNext() { clearInterval(timerInterval); sctAutoNext(); }
+function sctSkip() { document.getElementById('sct-input').value=''; clearInterval(timerInterval); sctAutoNext(); }
+
+function endSCT() {
+  clearInterval(timerInterval);
+  document.getElementById('sct-test').classList.add('hidden');
+  document.getElementById('sct-done').classList.remove('hidden');
+  completedTests.sct = true;
+  document.getElementById('tab-sct').classList.add('done');
+}
+
+// ============================================================
+// TAT
+// ============================================================
+function startTAT() { goToTab('tat'); }
+
+function beginTAT() {
+  tatIdx = 0; tatResponses = []; tatPhase = 'read';
+  document.getElementById('tat-intro').classList.add('hidden');
+  document.getElementById('tat-test').classList.remove('hidden');
+  loadTATScenario();
+}
+
+function loadTATScenario() {
+  if (tatIdx >= tatScenarios.length) { endTAT(); return; }
+  tatPhase = 'read';
+  const sc = tatScenarios[tatIdx];
+  document.getElementById('tat-icon').textContent = sc.icon;
+  document.getElementById('tat-scenario').textContent = sc.text;
+  document.getElementById('tat-phase-label').textContent = 'READ THE SCENARIO — 30 SECONDS';
+  document.getElementById('tat-count').textContent = `${tatIdx+1} / 10`;
+  document.getElementById('tat-prog-bar').style.width = ((tatIdx/10)*100)+'%';
+  document.getElementById('tat-write-area').classList.add('hidden');
+  document.getElementById('tat-btn-row').style.display = 'none';
+  document.getElementById('tat-input').value = '';
+  document.getElementById('tat-feedback').className = 'feedback';
+  document.getElementById('header-phase').textContent = `TAT ${tatIdx+1}/10`;
+  startCountdown('tat', 30, beginTATWrite);
+}
+
+function beginTATWrite() {
+  tatPhase = 'write';
+  document.getElementById('tat-phase-label').textContent = 'WRITE YOUR STORY — 4 MINUTES';
+  document.getElementById('tat-write-area').classList.remove('hidden');
+  document.getElementById('tat-input').focus();
+  startCountdown('tat', 240, tatAutoSubmit);
+}
+
+function tatAutoSubmit() {
+  clearInterval(timerInterval);
+  const story = document.getElementById('tat-input').value.trim() || '—';
+  tatResponses.push({scenario: tatScenarios[tatIdx].text, story});
+  const fb = document.getElementById('tat-feedback');
+  fb.textContent = story === '—' ? '? Time up — no story recorded.' : '? Story recorded.';
+  fb.className = 'feedback show';
+  document.getElementById('tat-btn-row').style.display = 'flex';
+}
+
+function tatNext() {
+  if (tatPhase === 'write') {
+    clearInterval(timerInterval);
+    tatAutoSubmit();
+    setTimeout(() => { tatIdx++; loadTATScenario(); }, 500);
+  }
+}
+
+// Override next btn properly
+document.addEventListener('DOMContentLoaded', () => {});
+
+function endTAT() {
+  clearInterval(timerInterval);
+  document.getElementById('tat-test').classList.add('hidden');
+  document.getElementById('tat-done').classList.remove('hidden');
+  completedTests.tat = true;
+  document.getElementById('tab-tat').classList.add('done');
+}
+
+// ============================================================
+// SRT
+// ============================================================
+function startSRT() { goToTab('srt'); }
+
+function beginSRT() {
+  srtIdx = 0; srtResponses = [];
+  document.getElementById('srt-intro').classList.add('hidden');
+  document.getElementById('srt-test').classList.remove('hidden');
+  loadSRTSituation();
+}
+
+function loadSRTSituation() {
+  if (srtIdx >= srtSituations.length) { endSRT(); return; }
+  document.getElementById('srt-situation').textContent = srtSituations[srtIdx];
+  document.getElementById('srt-count').textContent = `${srtIdx+1} / 100`;
+  document.getElementById('srt-prog-bar').style.width = ((srtIdx/100)*100)+'%';
+  document.getElementById('srt-input').value = '';
+  document.getElementById('srt-input').focus();
+  document.getElementById('srt-feedback').className = 'feedback';
+  document.getElementById('header-phase').textContent = `SRT ${srtIdx+1}/100`;
+  startCountdown('srt', 30, srtAutoNext);
+}
+
+function srtAutoNext() {
+  const val = document.getElementById('srt-input').value.trim() || '—';
+  srtResponses.push({situation: srtSituations[srtIdx], response: val});
+  const fb = document.getElementById('srt-feedback');
+  fb.textContent = val === '—' ? '? Time up.' : `? Recorded: "${val.substring(0,60)}${val.length>60?'...':''}"`;
+  fb.className = 'feedback show';
+  setTimeout(() => { srtIdx++; loadSRTSituation(); }, 700);
+}
+
+function srtNext() { clearInterval(timerInterval); srtAutoNext(); }
+function srtSkip() { document.getElementById('srt-input').value=''; clearInterval(timerInterval); srtAutoNext(); }
+
+function endSRT() {
+  clearInterval(timerInterval);
+  document.getElementById('srt-test').classList.add('hidden');
+  document.getElementById('srt-done').classList.remove('hidden');
+  completedTests.srt = true;
+  document.getElementById('tab-srt').classList.add('done');
+}
+
+// ============================================================
+// REPORT
+// ============================================================
+function generateReport() {
+  goToTab('report');
+  document.getElementById('report-loading').classList.remove('hidden');
+  document.getElementById('report-content').classList.add('hidden');
+  buildReport();
+}
+
+async function buildReport() {
+  // Sample from responses for AI (to keep prompt manageable)
+  const watSample = watResponses.slice(0,30).map(r => `${r.word}?${r.response}`).join(', ');
+  const sctSample = sctResponses.slice(0,20).map(r => `"${r.stem}" ? "${r.response}"`).join('\n');
+  const tatSample = tatResponses.slice(0,3).map((r,i) => `TAT${i+1}: ${r.story?.substring(0,200)||'—'}`).join('\n\n');
+  const srtSample = srtResponses.slice(0,20).map(r => `Situation: ${r.situation.substring(0,80)}... ? Response: "${r.response}"`).join('\n');
+
+  const prompt = `You are a senior ISSB (Inter Services Selection Board, Pakistan Army) psychologist. Analyse the following psychological test responses from an officer candidate and produce a detailed assessment report.
+
+=== WORD ASSOCIATION TEST (sample of 30/300 words) ===
+${watSample || 'Not completed'}
+
+=== SENTENCE COMPLETION TEST (sample of 20/200) ===
+${sctSample || 'Not completed'}
+
+=== THEMATIC APPERCEPTION TEST (sample of 3/10 stories) ===
+${tatSample || 'Not completed'}
+
+=== SITUATION REACTION TEST (sample of 20/100) ===
+${srtSample || 'Not completed'}
+
+Based on these responses, provide a structured psychological assessment with these exact sections:
+
+1. PERSONALITY PROFILE
+Describe the candidate's core personality type, dominant traits, emotional temperament, and interpersonal style in 4-5 sentences.
+
+2. LEADERSHIP POTENTIAL: X/10
+Justify the score. Mention specific evidence from responses. Note strengths and gaps.
+
+3. EMOTIONAL STABILITY: X/10
+Assess emotional regulation, stress response, and maturity. Cite specific response patterns.
+
+4. OFFICER LIKE QUALITIES (OLQ) ASSESSMENT
+Rate and comment briefly on: Courage, Decisiveness, Initiative, Sense of Responsibility, Communication, Integrity, Team Spirit.
+
+5. PSYCHOLOGICAL STRENGTHS
+List 4-5 key strengths observed with evidence from responses.
+
+6. RED FLAGS & AREAS TO DEVELOP
+List 3-4 concerns or development areas honestly. Be direct.
+
+7. ISSB RECOMMENDATION
+Based purely on psychological performance: Recommend / Borderline / Not Recommend — and explain why in 3-4 sentences with specific advice on what to improve before appearing again.
+
+Write in the voice of an experienced military psychologist — professional, direct, honest, and constructive. No sugar-coating.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6",
+        max_tokens:1000,
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c=>c.text||'').join('\n') || 'Analysis failed.';
+    displayReport(text);
+  } catch(e) {
+    displayReport('Failed to connect to analysis engine. Please check your connection.');
+  }
+}
+
+function displayReport(text) {
+  document.getElementById('report-loading').classList.add('hidden');
+  const content = document.getElementById('report-content');
+  content.classList.remove('hidden');
+
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--khaki)">$1</strong>')
+    .replace(/^(\d+\.\s[A-Z &\/()]+)/gm,'<h3>$1</h3>')
+    .replace(/^[-•]\s(.*)/gm,'<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs,'<ul>$1</ul>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>');
+
+  const testsCompleted = Object.values(completedTests).filter(Boolean).length;
+
+  content.innerHTML = `
+    <div class="result-header">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--olive-light);margin-bottom:8px;">PSYCHOLOGICAL ASSESSMENT REPORT</div>
+      <div class="result-big">${testsCompleted}/4</div>
+      <div class="result-sub">TESTS COMPLETED</div>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        ${completedTests.wat?'<span class="verdict-tag verdict-strong">WAT ?</span>':'<span class="verdict-tag verdict-weak">WAT ?</span>'}
+        ${completedTests.sct?'<span class="verdict-tag verdict-strong">SCT ?</span>':'<span class="verdict-tag verdict-weak">SCT ?</span>'}
+        ${completedTests.tat?'<span class="verdict-tag verdict-strong">TAT ?</span>':'<span class="verdict-tag verdict-weak">TAT ?</span>'}
+        ${completedTests.srt?'<span class="verdict-tag verdict-strong">SRT ?</span>':'<span class="verdict-tag verdict-weak">SRT ?</span>'}
+      </div>
+    </div>
+    <div class="report-section">
+      <div class="card-label">AI PSYCHOLOGIST ANALYSIS</div>
+      <div class="ai-response">${formatted}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="showHome()">? BACK TO HOME</button>
+      <button class="btn btn-primary" onclick="retakeAll()">RETAKE ALL TESTS</button>
+    </div>`;
+}
+
+function retakeAll() {
+  watIdx=0; watResponses=[];
+  sctIdx=0; sctResponses=[];
+  tatIdx=0; tatResponses=[];
+  srtIdx=0; srtResponses=[];
+  completedTests = {wat:false,sct:false,tat:false,srt:false};
+  ['wat','sct','tat','srt'].forEach(t => {
+    document.getElementById('tab-'+t).classList.remove('done');
+    document.getElementById(t+'-intro').classList.remove('hidden');
+    document.getElementById(t+'-test').classList.add('hidden');
+    document.getElementById(t+'-done').classList.add('hidden');
+  });
+  showHome();
+}
+
+// Fix TAT next button
+function tatNextBtn() {
+  clearInterval(timerInterval);
+  if (tatPhase === 'read') { beginTATWrite(); return; }
+  tatAutoSubmit();
+  setTimeout(() => { tatIdx++; loadTATScenario(); }, 600);
+}
+</script>
+
+<!-- Fix TAT button onclick -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // re-wire TAT next button
+  const tatBtn = document.querySelector('#tat-btn-row button');
+  if(tatBtn) tatBtn.onclick = tatNextBtn;
+});
+</script>
+
+</body>
+</html>
+HTMLEOF
+echo "Done"
